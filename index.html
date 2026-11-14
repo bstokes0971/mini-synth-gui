@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Synth</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27%23c8362e%27/%3E%3Cline x1=%2716%27 y1=%2716%27 x2=%2723%27 y2=%279%27 stroke=%27white%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <main class="synth" id="synth">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-name">mini synth</span>
+        <span class="brand-sub">two oscillators, ladder filter, arpeggiator</span>
+      </div>
+
+      <section class="lcd" aria-label="Display">
+        <canvas class="lcd-scope" id="scope" width="360" height="96" aria-hidden="true"></canvas>
+        <div class="lcd-text">
+          <div class="lcd-main" id="lcd-main" aria-live="polite">Press a key to start</div>
+          <div class="lcd-sub" id="lcd-sub">Use your keyboard (A to K) or a MIDI controller</div>
+        </div>
+        <div class="lcd-meter" aria-hidden="true"><span id="meter-l"></span><span id="meter-r"></span></div>
+      </section>
+
+      <nav class="presets" aria-label="Presets">
+        <button class="btn icon" id="preset-prev" aria-label="Previous preset">‹</button>
+        <button class="btn preset-name" id="preset-open" aria-haspopup="listbox" aria-expanded="false">Init</button>
+        <button class="btn icon" id="preset-next" aria-label="Next preset">›</button>
+        <div class="preset-actions">
+          <button class="btn" id="preset-save">Save</button>
+          <button class="btn" id="preset-share">Copy link</button>
+          <button class="btn" id="panic" title="Stop all notes (Esc)">Panic</button>
+        </div>
+        <div class="preset-menu" id="preset-menu" role="listbox" hidden></div>
+        <form class="save-form" id="save-form" hidden>
+          <label for="save-name">Preset name</label>
+          <input id="save-name" maxlength="40" required placeholder="Night drive bass">
+          <button class="btn" type="submit">Save preset</button>
+          <button class="btn" type="button" id="save-cancel">Cancel</button>
+        </form>
+      </nav>
+
+      <div class="master" id="master"></div>
+    </header>
+
+    <div class="modules" id="modules"></div>
+
+    <section class="performance" aria-label="Keyboard">
+      <div class="wheels" id="wheels"></div>
+      <div class="keyboard-wrap">
+        <div class="keyboard" id="keyboard" role="group" aria-label="On-screen keyboard"></div>
+      </div>
+    </section>
+
+    <footer class="statusbar">
+      <span id="status-octave">Octave 4</span>
+      <span id="status-velocity">Velocity 100</span>
+      <span id="status-midi">No MIDI device</span>
+      <span class="hint">Z X octave, C V velocity, hold Space to sustain, right-click a knob to map a MIDI control</span>
+    </footer>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

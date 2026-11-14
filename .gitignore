@@ -1,28 +1,5 @@
-# Python virtual environments
-venv/
-env/
-.env/
-.venv/
-ENV/
-
-# Python bytecode
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Distribution / packaging
+node_modules/
 dist/
-build/
-*.egg-info/
-
-# Local development settings
-.env
-.env.local
-
-#files not published
-magic-synth.ipynb
-notes.md
-real-time-synth-buzzy.ipynb
-archive/
-
-
+renders/
+.DS_Store
+*.log

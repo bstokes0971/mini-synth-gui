@@ -1,0 +1,20 @@
+{
+  "name": "mini-synth",
+  "version": "2.0.0",
+  "description": "A polyphonic browser synthesizer: two band-limited oscillators, ladder filter, envelopes, LFO, arpeggiator and effects, playable from a MIDI controller or your computer keyboard.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.js",
+    "bench": "node scripts/bench.mjs",
+    "render": "node scripts/render-presets.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-semi-condensed": "^5.3.0",
+    "@fontsource/dotgothic16": "^5.3.1",
+    "esbuild": "^0.25.12"
+  },
+  "license": "MIT"
+}
