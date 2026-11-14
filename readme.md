@@ -6,6 +6,10 @@ A polyphonic synthesizer that runs in your browser. Play it with a MIDI controll
 
 ## Play it
 
+**[Play Mini Synth in your browser](https://bstokes0971.github.io/mini-synth-gui/)** (Chrome or Edge for MIDI controllers).
+
+To run it locally:
+
 ```bash
 git clone https://github.com/bstokes0971/mini-synth-gui.git
 cd mini-synth-gui
