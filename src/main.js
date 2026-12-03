@@ -374,12 +374,17 @@ function ensureAudio() {
     const label = audio.mode === 'worklet' ? 'audio thread' : 'compatibility mode';
     $('status-audio').textContent = `Audio on, ${label}${audio.latencyMs ? `, ${audio.latencyMs} ms output latency` : ''}`;
     updateIdleLcd();
+    if (!audio.running) lcd.flash('Tap again', 'to turn the sound on', 4000);
     midi.start();
   }).catch((err) => {
     audioStarted = false;
     lcd.flash("Audio couldn't start", err.message || String(err), 6000);
   });
 }
+
+audio.onState = (state) => {
+  if (state === 'running') updateIdleLcd();
+};
 
 audio.onStatus = (s) => {
   keyboard.setLit(s.notes);
@@ -432,7 +437,17 @@ function boot() {
   setOctave(qwertyBase);
   setVelocity(qwertyVel);
 
-  window.addEventListener('pointerdown', ensureAudio, { capture: true });
+  // On phones a touch only counts as a gesture that may start audio when the
+  // finger lifts, so listen for the lift and the click as well as the press.
+  for (const type of ['pointerdown', 'pointerup', 'touchend', 'click']) {
+    window.addEventListener(type, ensureAudio, { capture: true, passive: true });
+  }
+  // Resume after the phone locks, a call, or switching apps.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && audio.ctx && audio.ctx.state !== 'running') {
+      lcd.flash('Tap a key', 'to turn the sound back on', 4000);
+    }
+  });
   window.addEventListener('keydown', (e) => { if (!e.metaKey && !e.ctrlKey) ensureAudio(); }, { capture: true });
 }
 

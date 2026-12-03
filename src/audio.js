@@ -11,6 +11,7 @@ export class AudioHost {
     this.mode = 'off';
     this.pending = [];
     this.onStatus = () => {};
+    this.onState = () => {};
     this.starting = null;
   }
 
@@ -20,19 +21,37 @@ export class AudioHost {
   // full patch, which is sent before any notes queued while audio was starting.
   start(getParams) {
     if (this.ctx) {
-      if (this.ctx.state !== 'running') this.ctx.resume();
+      if (this.ctx.state !== 'running') this.unlock();
       return this.starting;
     }
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return Promise.reject(new Error('Web Audio is not supported in this browser.'));
+    // iPhone: play through the ringer/silent switch like a music app would.
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
     this.ctx = new Ctx({ latencyHint: 'interactive' });
-    this.ctx.resume();
+    this.ctx.addEventListener?.('statechange', () => this.onState(this.ctx.state));
+    this.unlock();
     this.starting = this.connect().then(() => {
       this.send({ t: 'ps', v: getParams() });
       for (const m of this.pending) if (m.t !== 'p' && m.t !== 'ps') this.send(m);
       this.pending = [];
     });
     return this.starting;
+  }
+
+  // Resume the context and play one silent sample. Mobile Safari only lets audio
+  // start inside a real gesture (finger lift / click), and older versions also
+  // need a sound to be started in that same handler.
+  unlock() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    try { ctx.resume(); } catch { /* ignored */ }
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch { /* ignored */ }
   }
 
   async connect() {
